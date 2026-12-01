@@ -1,0 +1,51 @@
+{
+  "name": "UK Food Hygiene & Hospitality Leads Pipeline (FSA FHRS to Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## UK Food Hygiene & Hospitality B2B Leads\n\nExtracts UK restaurants, takeaways, cafes, and hotels from the official FSA registry filtered by location and hygiene rating (`0`-`5`).\n\n### Setup\n1. Add your **Apify API** credential in **Fetch UK Hospitality Leads**.\n2. Set `location` (e.g. `\"London\"` or `\"Manchester\"`) and `maxRating` (`2` targets venues needing compliance help).\n3. Connect your spreadsheet in **Append Leads to Google Sheets**.",
+        "height": 260,
+        "width": 440
+      },
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1, "triggerAtHour": 8 }] }
+      },
+      "name": "Weekly Monday Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 360]
+    },
+    {
+      "parameters": {
+        "operation": "runActorAndGetDatasetItems",
+        "actorId": "velveted_gerbera/uk-food-hygiene-leads-extractor",
+        "customBody": "{\n  \"location\": \"London\",\n  \"maxRating\": 2,\n  \"maxResults\": 200\n}"
+      },
+      "name": "Fetch UK Hospitality Leads",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [480, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "id", "value": "YOUR_GOOGLE_SHEET_ID" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Sheet1" }
+      },
+      "name": "Append Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, 360]
+    }
+  ],
+  "connections": {
+    "Weekly Monday Trigger": { "main": [[{ "node": "Fetch UK Hospitality Leads", "type": "main", "index": 0 }]] },
+    "Fetch UK Hospitality Leads": { "main": [[{ "node": "Append Leads to Google Sheets", "type": "main", "index": 0 }]] }
+  }
+}
