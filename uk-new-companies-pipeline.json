@@ -1,0 +1,51 @@
+{
+  "name": "Daily UK New Companies & Directors Lead Pipeline (Companies House to Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily UK New Companies & Directors Pipeline\n\nAutomatically fetches newly incorporated UK limited companies from Companies House, enriches active directors, and logs them into Google Sheets.\n\n### Setup Steps\n1. Add your **Apify API** credential in the **Fetch New UK Companies** node.\n2. Optionally filter by `sicCodes` (e.g. `[\"62012\"]`) or `location` (e.g. `\"London\"`).\n3. Select your target spreadsheet in **Append Leads to Google Sheets** and enable the schedule.",
+        "height": 260,
+        "width": 420
+      },
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 8 }] }
+      },
+      "name": "Daily 8AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 360]
+    },
+    {
+      "parameters": {
+        "operation": "runActorAndGetDatasetItems",
+        "actorId": "velveted_gerbera/uk-new-companies-enricher",
+        "customBody": "{\n  \"daysBack\": 1,\n  \"includeDirectors\": true,\n  \"maxResults\": 200\n}"
+      },
+      "name": "Fetch New UK Companies",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [480, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "id", "value": "YOUR_GOOGLE_SHEET_ID" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Sheet1" }
+      },
+      "name": "Append Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, 360]
+    }
+  ],
+  "connections": {
+    "Daily 8AM Trigger": { "main": [[{ "node": "Fetch New UK Companies", "type": "main", "index": 0 }]] },
+    "Fetch New UK Companies": { "main": [[{ "node": "Append Leads to Google Sheets", "type": "main", "index": 0 }]] }
+  }
+}

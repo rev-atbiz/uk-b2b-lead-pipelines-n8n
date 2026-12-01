@@ -1,0 +1,51 @@
+{
+  "name": "Daily UK Government Contracts & Tenders Alerts (Contracts Finder to Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily UK Government Tenders & Procurement Alerts\n\nExtracts newly published UK public sector tenders with direct buyer contact emails, contract values, and deadlines.\n\n### Setup Steps\n1. Add your **Apify API** credential in **Fetch UK Public Tenders**.\n2. Set `keyword` (e.g. `\"software\"` or `\"construction\"`) and `minValueGbp`.\n3. Connect your destination spreadsheet in **Log Tenders to Google Sheets**.",
+        "height": 260,
+        "width": 420
+      },
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 8 }] }
+      },
+      "name": "Daily 8AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 360]
+    },
+    {
+      "parameters": {
+        "operation": "runActorAndGetDatasetItems",
+        "actorId": "velveted_gerbera/uk-public-tenders-extractor",
+        "customBody": "{\n  \"daysBack\": 1,\n  \"stage\": \"tender\",\n  \"minValueGbp\": 10000,\n  \"maxResults\": 100\n}"
+      },
+      "name": "Fetch UK Public Tenders",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [480, 360]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "mode": "id", "value": "YOUR_GOOGLE_SHEET_ID" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Sheet1" }
+      },
+      "name": "Log Tenders to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, 360]
+    }
+  ],
+  "connections": {
+    "Daily 8AM Trigger": { "main": [[{ "node": "Fetch UK Public Tenders", "type": "main", "index": 0 }]] },
+    "Fetch UK Public Tenders": { "main": [[{ "node": "Log Tenders to Google Sheets", "type": "main", "index": 0 }]] }
+  }
+}
